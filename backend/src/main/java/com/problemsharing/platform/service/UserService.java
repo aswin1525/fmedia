@@ -94,10 +94,18 @@ public class UserService {
 
     public User updateUserProfile(String alias, UserProfileUpdateRequest request) {
         User user = userRepository.findByAlias(alias).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
-        user.setBio(request.getBio());
-        user.setProfileVisible(request.isProfileVisible());
-        user.setAllowAiAnalysis(request.isAllowAiAnalysis());
-        user.setCommentNotifications(request.isCommentNotifications());
+        if (request.getBio() != null) {
+            user.setBio(request.getBio());
+        }
+        if (request.getProfileVisible() != null) {
+            user.setProfileVisible(request.getProfileVisible());
+        }
+        if (request.getAllowAiAnalysis() != null) {
+            user.setAllowAiAnalysis(request.getAllowAiAnalysis());
+        }
+        if (request.getCommentNotifications() != null) {
+            user.setCommentNotifications(request.getCommentNotifications());
+        }
         return userRepository.save(user);
     }
 

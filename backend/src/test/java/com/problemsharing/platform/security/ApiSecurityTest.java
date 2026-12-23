@@ -129,6 +129,21 @@ class ApiSecurityTest {
     }
 
     @Test
+    void savingOnePartOfTheProfileKeepsTheRest() throws Exception {
+        Account account = signUp();
+
+        mvc.perform(as(account, json(put("/api/users/{alias}/profile", account.alias()), "{\"bio\":\"hello\"}")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.bio").value("hello"))
+                .andExpect(jsonPath("$.profileVisible").value(true));
+        mvc.perform(as(account, json(put("/api/users/{alias}/profile", account.alias()), "{\"profileVisible\":false}")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.bio").value("hello"))
+                .andExpect(jsonPath("$.profileVisible").value(false))
+                .andExpect(jsonPath("$.allowAiAnalysis").value(true));
+    }
+
+    @Test
     void aLoginKeepsWorkingAfterTheUsernameChanges() throws Exception {
         Account account = signUp();
         String renamed = newAlias();
