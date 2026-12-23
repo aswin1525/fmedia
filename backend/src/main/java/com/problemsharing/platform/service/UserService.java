@@ -1,11 +1,13 @@
 package com.problemsharing.platform.service;
 
+import com.problemsharing.platform.exception.ApiException;
 import com.problemsharing.platform.dto.UserProfileDto;
 import com.problemsharing.platform.dto.UserProfileUpdateRequest;
 import com.problemsharing.platform.model.ProblemPost;
 import com.problemsharing.platform.model.User;
 import com.problemsharing.platform.repository.ProblemPostRepository;
 import com.problemsharing.platform.repository.UserRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
@@ -91,11 +93,19 @@ public class UserService {
     }
 
     public User updateUserProfile(String alias, UserProfileUpdateRequest request) {
-        User user = userRepository.findByAlias(alias).orElseThrow(() -> new RuntimeException("User not found"));
-        user.setBio(request.getBio());
-        user.setProfileVisible(request.isProfileVisible());
-        user.setAllowAiAnalysis(request.isAllowAiAnalysis());
-        user.setCommentNotifications(request.isCommentNotifications());
+        User user = userRepository.findByAlias(alias).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
+        if (request.getBio() != null) {
+            user.setBio(request.getBio());
+        }
+        if (request.getProfileVisible() != null) {
+            user.setProfileVisible(request.getProfileVisible());
+        }
+        if (request.getAllowAiAnalysis() != null) {
+            user.setAllowAiAnalysis(request.getAllowAiAnalysis());
+        }
+        if (request.getCommentNotifications() != null) {
+            user.setCommentNotifications(request.getCommentNotifications());
+        }
         return userRepository.save(user);
     }
 
@@ -103,10 +113,10 @@ public class UserService {
     public User changeUserAlias(String oldAlias, String newAlias) {
         // Validate uniqueness if the alias is actually changing
         if (!newAlias.equalsIgnoreCase(oldAlias) && userRepository.findByAlias(newAlias).isPresent()) {
-            throw new RuntimeException("Username is already taken.");
+            throw new ApiException(HttpStatus.CONFLICT, "Username is already taken.");
         }
 
-        User user = userRepository.findByAlias(oldAlias).orElseThrow(() -> new RuntimeException("User not found"));
+        User user = userRepository.findByAlias(oldAlias).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
         user.setAlias(newAlias);
         userRepository.save(user);
 

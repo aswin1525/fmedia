@@ -1,7 +1,9 @@
 package com.problemsharing.platform.service;
 
+import com.problemsharing.platform.exception.ApiException;
 import com.problemsharing.platform.model.Follow;
 import com.problemsharing.platform.repository.FollowRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.Map;
@@ -19,7 +21,7 @@ public class FollowService {
     @Transactional
     public boolean toggleFollow(String followerAlias, String followingAlias) {
         if (followerAlias.equals(followingAlias)) {
-            throw new RuntimeException("Cannot follow yourself");
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Cannot follow yourself");
         }
         Optional<Follow> existingFollow = followRepository.findByFollowerAliasAndFollowingAlias(followerAlias, followingAlias);
         if (existingFollow.isPresent()) {

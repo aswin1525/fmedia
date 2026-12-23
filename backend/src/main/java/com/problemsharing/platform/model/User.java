@@ -1,7 +1,9 @@
 package com.problemsharing.platform.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.ToString;
 import java.time.LocalDateTime;
 
 @Entity
@@ -17,6 +19,8 @@ public class User {
     @Column(unique = true, nullable = false)
     private String alias; // Anonymous alias
 
+    @JsonIgnore // must never leave the server
+    @ToString.Exclude
     private String passwordHash; // Added for authentication
 
 

@@ -10,19 +10,16 @@ export default function Dashboard() {
     const { user } = useAuth();
 
     useEffect(() => {
-        if (user?.alias && !user.isAnonymous) {
-            fetchStats(user.alias);
-        } else if (user?.isAnonymous) {
-            // we can still fetch stats for anonymous if they have an alias but maybe they shouldn't?
-            fetchStats(user.alias);
+        if (user?.token) {
+            fetchStats();
         } else {
             setLoading(false);
         }
     }, [user]);
 
-    const fetchStats = async (alias) => {
+    const fetchStats = async () => {
         try {
-            const res = await axios.get(`/api/analytics?userAlias=${alias}`);
+            const res = await axios.get('/api/analytics');
             setStats(res.data);
         } catch (e) {
             console.error(e);

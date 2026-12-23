@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { apiFetch } from '../utils/api';
 import Card from '../components/Card';
 import ProfileOverview from '../components/ProfileOverview';
 import ActivityDashboard from '../components/ActivityDashboard';
@@ -29,7 +30,7 @@ export default function Profile() {
             return;
         }
         fetchProfileData(targetAlias);
-        if (user?.alias) {
+        if (user?.token) {
             fetchFollowStatus(targetAlias);
         }
         fetchFollowCounts(targetAlias);
@@ -37,7 +38,7 @@ export default function Profile() {
 
     const fetchFollowStatus = async (target) => {
         try {
-            const res = await fetch(`/api/follows/${target}/status?currentUserAlias=${user.alias}`);
+            const res = await apiFetch(`/api/follows/${encodeURIComponent(target)}/status`);
             if (res.ok) {
                 const data = await res.json();
                 setIsFollowing(data.following);
@@ -49,7 +50,7 @@ export default function Profile() {
 
     const fetchFollowCounts = async (target) => {
         try {
-            const res = await fetch(`/api/follows/${target}/counts`);
+            const res = await apiFetch(`/api/follows/${encodeURIComponent(target)}/counts`);
             if (res.ok) {
                 const data = await res.json();
                 setFollowCounts(data);
@@ -60,9 +61,9 @@ export default function Profile() {
     };
 
     const toggleFollow = async () => {
-        if (!user) return navigate('/');
+        if (!user?.token) return navigate('/');
         try {
-            const res = await fetch(`/api/follows/${targetAlias}?currentUserAlias=${user.alias}`, { method: 'POST' });
+            const res = await apiFetch(`/api/follows/${encodeURIComponent(targetAlias)}`, { method: 'POST' });
             if (res.ok) {
                 const data = await res.json();
                 setIsFollowing(data.following);
@@ -82,8 +83,8 @@ export default function Profile() {
         setLoading(true);
         try {
             const [profileRes, postsRes] = await Promise.all([
-                fetch(`/api/users/${userAlias}/profile`),
-                fetch(`/api/users/${userAlias}/posts`)
+                apiFetch(`/api/users/${encodeURIComponent(userAlias)}/profile`),
+                apiFetch(`/api/users/${encodeURIComponent(userAlias)}/posts`)
             ]);
 
             if (profileRes.ok) {
@@ -115,7 +116,7 @@ export default function Profile() {
 
     const handleUpdateProfile = async (updates, targetAlias = user.alias) => {
         try {
-            const res = await fetch(`/api/users/${targetAlias}/profile?currentUserAlias=${user.alias}`, {
+            const res = await apiFetch(`/api/users/${encodeURIComponent(targetAlias)}/profile`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(updates)
@@ -131,7 +132,7 @@ export default function Profile() {
 
     const handleUpdateAlias = async (newAlias) => {
         try {
-            const res = await fetch(`/api/users/${user.alias}/alias?newAlias=${newAlias}&currentUserAlias=${user.alias}`, {
+            const res = await apiFetch(`/api/users/${encodeURIComponent(user.alias)}/alias?newAlias=${encodeURIComponent(newAlias)}`, {
                 method: 'PUT'
             });
             if (res.ok) {
@@ -154,7 +155,7 @@ export default function Profile() {
     const handleDeletePost = async (id) => {
         if (!window.confirm("Are you sure you want to delete this post?")) return;
         try {
-            const res = await fetch(`/api/posts/${id}?alias=${user.alias}`, {
+            const res = await apiFetch(`/api/posts/${id}`, {
                 method: 'DELETE'
             });
             if (res.ok) {
@@ -211,7 +212,7 @@ export default function Profile() {
 
             {isOwnProfile && (
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '2rem', marginBottom: '2rem' }}>
-                    <PrivacySettings profile={profileData} onUpdateProfile={handleUpdateProfile} />
+                    <PrivacySettings profile={profileData} onUpdateProfile={handleUpdateProfile} onUpdateAlias={handleUpdateAlias} />
                 </div>
             )}
 

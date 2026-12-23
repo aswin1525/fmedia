@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { apiFetch } from '../utils/api';
 import './Auth.css';
 
 const Login = () => {
@@ -14,7 +15,7 @@ const Login = () => {
         e.preventDefault();
         setError('');
         try {
-            const response = await fetch('/api/auth/login', {
+            const response = await apiFetch('/api/auth/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ alias, password }),
@@ -24,7 +25,7 @@ const Login = () => {
                 login(data);
                 navigate('/dashboard');
             } else {
-                setError(data.message || data.error || typeof data === 'string' ? data : 'Login failed');
+                setError(data.error || 'Login failed');
             }
         } catch (err) {
             setError('Network error');

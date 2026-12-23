@@ -1,5 +1,8 @@
 package com.problemsharing.platform.config;
 
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import com.problemsharing.platform.security.JwtAuthFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -30,15 +33,20 @@ public class SecurityConfig {
             .cors(cors -> {})
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers("/api/feed/**").permitAll()
-                .requestMatchers("/api/posts/*/comments").permitAll()
-                .requestMatchers("/api/analytics/**").permitAll()
-                .requestMatchers("/api/users/**").permitAll()
-                .requestMatchers("/api/follows/**").permitAll()
-                .requestMatchers("/api/search/**").permitAll()
-                .requestMatchers("/api/ai/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/users/init").permitAll()
+                // Anyone can read; everything else needs a login
+                .requestMatchers(HttpMethod.GET,
+                    "/api/feed/latest",
+                    "/api/feed/trending",
+                    "/api/posts/*/comments",
+                    "/api/users/*/profile",
+                    "/api/users/*/posts",
+                    "/api/follows/*/counts",
+                    "/api/search/**").permitAll()
                 .anyRequest().authenticated()
             )
+            .exceptionHandling(errors -> errors
+                .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
