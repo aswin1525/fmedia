@@ -3,6 +3,7 @@ package com.problemsharing.platform.controller;
 import com.problemsharing.platform.model.ProblemPost;
 import com.problemsharing.platform.service.FeedService;
 import org.springframework.web.bind.annotation.*;
+import java.security.Principal;
 import java.util.List;
 
 @RestController
@@ -15,8 +16,8 @@ public class FeedController {
     }
 
     @GetMapping("/personalized")
-    public List<ProblemPost> getPersonalizedFeed(@RequestParam String userAlias) {
-        return feedService.getPersonalizedFeed(userAlias);
+    public List<ProblemPost> getPersonalizedFeed(Principal principal) {
+        return feedService.getPersonalizedFeed(principal.getName());
     }
 
     @GetMapping("/trending")

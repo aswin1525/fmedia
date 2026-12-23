@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import Card from './Card';
 import Button from './Button';
 
-export default function PrivacySettings({ profile, onUpdateProfile }) {
+export default function PrivacySettings({ profile, onUpdateProfile, onUpdateAlias }) {
     const [profileVisible, setProfileVisible] = useState(profile?.profileVisible ?? true);
     const [allowAiAnalysis, setAllowAiAnalysis] = useState(profile?.allowAiAnalysis ?? true);
     const [commentNotifications, setCommentNotifications] = useState(profile?.commentNotifications ?? true);
@@ -13,22 +13,10 @@ export default function PrivacySettings({ profile, onUpdateProfile }) {
 
     const handleChangeAlias = async () => {
         setAliasError(''); setAliasSuccess('');
-        const oldAlias = localStorage.getItem('userAlias');
-        try {
-            const res = await fetch(`/api/users/${oldAlias}/alias?newAlias=${encodeURIComponent(newAlias)}`, {
-                method: 'PUT'
-            });
-            if (res.ok) {
-                const data = await res.json();
-                localStorage.setItem('userAlias', data.alias);
-                setAliasSuccess('Username changed successfully! All your data has been migrated.');
-                // In a wider app, we'd trigger a global state update or page reload to refresh feed data
-                setTimeout(() => window.location.reload(), 1500); 
-            } else {
-                setAliasError('Username is already taken or invalid.');
-            }
-        } catch (e) {
-            setAliasError('Failed to update username.');
+        if (await onUpdateAlias(newAlias)) {
+            setAliasSuccess('Username changed successfully! All your data has been migrated.');
+        } else {
+            setAliasError('Username is already taken or invalid.');
         }
     };
 

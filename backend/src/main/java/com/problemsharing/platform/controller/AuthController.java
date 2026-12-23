@@ -1,12 +1,14 @@
 package com.problemsharing.platform.controller;
 
 import com.problemsharing.platform.dto.AuthRequest;
+import com.problemsharing.platform.dto.AuthResponse;
 import com.problemsharing.platform.model.User;
-import com.problemsharing.platform.service.AuthService;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
 import com.problemsharing.platform.security.JwtUtil;
+import com.problemsharing.platform.service.AuthService;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -21,24 +23,16 @@ public class AuthController {
     }
 
     @PostMapping("/signup")
-    public ResponseEntity<?> signup(@RequestBody AuthRequest request) {
-        try {
-            User user = authService.signup(request);
-            String token = jwtUtil.generateToken(user.getAlias());
-            return ResponseEntity.ok(new com.problemsharing.platform.dto.AuthResponse(token, user));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    public AuthResponse signup(@RequestBody AuthRequest request) {
+        return respond(authService.signup(request));
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody AuthRequest request) {
-        try {
-            User user = authService.login(request);
-            String token = jwtUtil.generateToken(user.getAlias());
-            return ResponseEntity.ok(new com.problemsharing.platform.dto.AuthResponse(token, user));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    public AuthResponse login(@RequestBody AuthRequest request) {
+        return respond(authService.login(request));
+    }
+
+    private AuthResponse respond(User user) {
+        return new AuthResponse(jwtUtil.generateToken(user.getId()), user);
     }
 }

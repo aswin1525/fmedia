@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.security.Principal;
 import java.util.Map;
 
 @RestController
@@ -17,7 +18,7 @@ public class AnalyticsController {
     }
 
     @GetMapping
-    public Map<String, Object> getDashboardStats(@org.springframework.web.bind.annotation.RequestParam(required = false) String userAlias) {
-        return analyticsService.getDashboardStats(userAlias);
+    public Map<String, Object> getDashboardStats(Principal principal) {
+        return analyticsService.getDashboardStats(principal.getName());
     }
 }

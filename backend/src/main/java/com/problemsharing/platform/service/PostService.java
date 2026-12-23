@@ -1,11 +1,13 @@
 package com.problemsharing.platform.service;
 
+import com.problemsharing.platform.exception.ApiException;
 import com.problemsharing.platform.model.Comment;
 import com.problemsharing.platform.model.Interaction;
 import com.problemsharing.platform.model.ProblemPost;
 import com.problemsharing.platform.repository.CommentRepository;
 import com.problemsharing.platform.repository.InteractionRepository;
 import com.problemsharing.platform.repository.ProblemPostRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,7 +26,12 @@ public class PostService {
         this.interactionRepository = interactionRepository;
     }
 
-    public ProblemPost createPost(ProblemPost post) {
+    public ProblemPost createPost(ProblemPost post, String userAlias) {
+        // Never trust these from the request: a sent id would overwrite someone else's post.
+        post.setId(null);
+        post.setUserAlias(userAlias);
+        post.setUpvotes(0);
+        post.setReposts(0);
         return postRepository.save(post);
     }
 
@@ -33,7 +40,7 @@ public class PostService {
     }
 
     public ProblemPost getPostById(Long id) {
-        return postRepository.findById(id).orElseThrow(() -> new RuntimeException("Post not found"));
+        return postRepository.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Post not found"));
     }
 
     @Transactional
@@ -74,7 +81,7 @@ public class PostService {
     public void deletePost(Long postId, String userAlias) {
         ProblemPost post = getPostById(postId);
         if (!post.getUserAlias().equals(userAlias)) {
-            throw new RuntimeException("Unauthorized: You can only delete your own posts.");
+            throw new ApiException(HttpStatus.FORBIDDEN, "You can only delete your own posts.");
         }
         
         List<Comment> comments = commentRepository.findByPostIdOrderByCreatedAtAsc(postId);

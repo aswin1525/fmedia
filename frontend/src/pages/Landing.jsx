@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { apiFetch } from '../utils/api';
 import { MessageCircle, Brain, Sparkles, ChevronDown, CheckCircle2, TrendingUp, Users, Github, Twitter, Mail } from 'lucide-react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 
@@ -30,7 +31,7 @@ const Landing = () => {
         setError('');
         try {
             const endpoint = isLogin ? '/api/auth/login' : '/api/auth/signup';
-            const response = await fetch(endpoint, {
+            const response = await apiFetch(endpoint, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ alias, password }),
@@ -40,7 +41,7 @@ const Landing = () => {
                 login(data);
                 navigate('/feed');
             } else {
-                setError(data.message || data.error || typeof data === 'string' ? data : (isLogin ? 'Login failed' : 'Signup failed'));
+                setError(data.error || (isLogin ? 'Login failed' : 'Signup failed'));
             }
         } catch (err) {
             setError('Network error');

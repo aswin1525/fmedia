@@ -3,6 +3,7 @@ package com.problemsharing.platform.controller;
 import com.problemsharing.platform.service.FollowService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import java.security.Principal;
 import java.util.Map;
 
 @RestController
@@ -16,18 +17,13 @@ public class FollowController {
     }
 
     @PostMapping("/{targetAlias}")
-    public ResponseEntity<?> toggleFollow(@RequestParam String currentUserAlias, @PathVariable String targetAlias) {
-        try {
-            boolean isFollowing = followService.toggleFollow(currentUserAlias, targetAlias);
-            return ResponseEntity.ok(Map.of("following", isFollowing));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-        }
+    public Map<String, Boolean> toggleFollow(@PathVariable String targetAlias, Principal principal) {
+        return Map.of("following", followService.toggleFollow(principal.getName(), targetAlias));
     }
 
     @GetMapping("/{alias}/status")
-    public ResponseEntity<?> getFollowStatus(@RequestParam String currentUserAlias, @PathVariable String alias) {
-        boolean isFollowing = followService.isFollowing(currentUserAlias, alias);
+    public ResponseEntity<?> getFollowStatus(@PathVariable String alias, Principal principal) {
+        boolean isFollowing = followService.isFollowing(principal.getName(), alias);
         return ResponseEntity.ok(Map.of("following", isFollowing));
     }
 

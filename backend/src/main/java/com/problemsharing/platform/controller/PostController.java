@@ -6,6 +6,7 @@ import com.problemsharing.platform.model.ProblemPost;
 import com.problemsharing.platform.service.PostService;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
 import java.util.List;
 
 @RestController
@@ -18,8 +19,8 @@ public class PostController {
     }
 
     @PostMapping
-    public ProblemPost createPost(@RequestBody ProblemPost post) {
-        return postService.createPost(post);
+    public ProblemPost createPost(@RequestBody ProblemPost post, Principal principal) {
+        return postService.createPost(post, principal.getName());
     }
 
     @GetMapping
@@ -33,19 +34,19 @@ public class PostController {
     }
 
     @PostMapping("/{id}/interact")
-    public void interact(@PathVariable Long id, @RequestParam String alias,
-            @RequestParam Interaction.InteractionType type) {
-        postService.interact(id, alias, type);
+    public void interact(@PathVariable Long id, @RequestParam Interaction.InteractionType type,
+            Principal principal) {
+        postService.interact(id, principal.getName(), type);
     }
 
     @DeleteMapping("/{id}")
-    public void deletePost(@PathVariable Long id, @RequestParam String alias) {
-        postService.deletePost(id, alias);
+    public void deletePost(@PathVariable Long id, Principal principal) {
+        postService.deletePost(id, principal.getName());
     }
 
     @PostMapping("/{id}/comments")
-    public Comment addComment(@PathVariable Long id, @RequestParam String alias, @RequestBody Comment comment) {
-        return postService.addComment(id, alias, comment.getContent(), comment.getParentId());
+    public Comment addComment(@PathVariable Long id, @RequestBody Comment comment, Principal principal) {
+        return postService.addComment(id, principal.getName(), comment.getContent(), comment.getParentId());
     }
 
     @GetMapping("/{id}/comments")

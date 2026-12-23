@@ -3,6 +3,7 @@ import Card from '../components/Card';
 import { useAuth } from '../context/AuthContext';
 import { Link } from 'react-router-dom';
 import { Search as SearchIcon, TrendingUp, Hash, Users, FileText } from 'lucide-react';
+import { apiFetch } from '../utils/api';
 
 export default function Search() {
     const { user } = useAuth();
@@ -31,7 +32,7 @@ export default function Search() {
             }
 
             try {
-                const res = await fetch(`/api/search/suggestions?keyword=${encodeURIComponent(query)}`);
+                const res = await apiFetch(`/api/search/suggestions?keyword=${encodeURIComponent(query)}`);
                 if (res.ok) {
                     const data = await res.json();
                     setSuggestions(data);
@@ -51,7 +52,7 @@ export default function Search() {
     const fetchTrending = async () => {
         setLoading(true);
         try {
-            const res = await fetch('/api/feed/trending');
+            const res = await apiFetch('/api/feed/trending');
             if (res.ok) {
                 const data = await res.json();
                 setResults(data);
@@ -73,14 +74,14 @@ export default function Search() {
         try {
             let res;
             if (activeTab === 'users') {
-                res = await fetch(`/api/search/users?keyword=${encodeURIComponent(searchTerm)}`);
+                res = await apiFetch(`/api/search/users?keyword=${encodeURIComponent(searchTerm)}`);
             } else if (activeTab === 'tags') {
                 const tagsList = searchTerm.split(',').map(t => t.trim()).filter(t => t !== '');
                 const params = new URLSearchParams();
                 tagsList.forEach(tag => params.append('tags', tag));
-                res = await fetch(`/api/search/posts/tags?${params.toString()}`);
+                res = await apiFetch(`/api/search/posts/tags?${params.toString()}`);
             } else {
-                res = await fetch(`/api/search/posts/keyword?keyword=${encodeURIComponent(searchTerm)}`);
+                res = await apiFetch(`/api/search/posts/keyword?keyword=${encodeURIComponent(searchTerm)}`);
             }
             if (res.ok) {
                 const data = await res.json();

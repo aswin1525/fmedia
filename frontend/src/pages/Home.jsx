@@ -29,7 +29,7 @@ export default function Home() {
         try {
             let res;
             if (user && user.alias && !user.isAnonymous && user.token) {
-                res = await axios.get('/api/feed/personalized', { params: { userAlias: user.alias } });
+                res = await axios.get('/api/feed/personalized');
             } else {
                 res = await axios.get(`/api/feed/${feedType}`);
             }
@@ -43,7 +43,7 @@ export default function Home() {
 
     const handleInteract = async (id, type) => {
         try {
-            await axios.post(`/api/posts/${id}/interact?alias=${alias}&type=${type}`);
+            await axios.post(`/api/posts/${id}/interact?type=${type}`);
             
             // Optimistic UI Update for toggle
             setPosts(posts.map(post => {
@@ -80,7 +80,7 @@ export default function Home() {
     const handleDelete = async (id) => {
         if (!window.confirm("Are you sure you want to delete this post?")) return;
         try {
-            await axios.delete(`/api/posts/${id}?alias=${alias}`);
+            await axios.delete(`/api/posts/${id}`);
             setPosts(posts.filter(p => p.id !== id));
         } catch (e) {
             console.error("Failed to delete post", e);
@@ -105,7 +105,7 @@ export default function Home() {
         const content = commentInputs[inputKey]?.trim();
         if (!content) return;
         try {
-            const res = await axios.post(`/api/posts/${id}/comments?alias=${alias}`, { 
+            const res = await axios.post(`/api/posts/${id}/comments`, { 
                 content: content,
                 parentId: parentId
             });
@@ -114,7 +114,10 @@ export default function Home() {
                 [id]: [...(postComments[id] || []), res.data]
             });
             setCommentInputs({ ...commentInputs, [inputKey]: '' });
-        } catch(e) { console.error(e); }
+        } catch(e) {
+            console.error(e);
+            if (e.response?.status === 401) alert("Please log in to comment.");
+        }
     };
 
 

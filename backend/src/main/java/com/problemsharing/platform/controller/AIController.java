@@ -21,17 +21,11 @@ public class AIController {
 
     @PostMapping("/tags")
     public ResponseEntity<List<String>> generateTags(@RequestBody Map<String, String> request) {
-        try {
-            String description = request.getOrDefault("description", "");
-            if (description.isEmpty()) {
-                return ResponseEntity.badRequest().body(List.of("Problem description is required for tags"));
-            }
-            
-            List<String> tags = aiGenerationService.generateTags(description);
-            return ResponseEntity.ok(tags);
-        } catch (Throwable t) {
-            return ResponseEntity.ok(List.of("ERROR: " + t.getClass().getName() + " - " + t.getMessage()));
+        String description = request.getOrDefault("description", "");
+        if (description.isEmpty()) {
+            return ResponseEntity.badRequest().body(List.of("Problem description is required for tags"));
         }
+        return ResponseEntity.ok(aiGenerationService.generateTags(description));
     }
 
     @PostMapping("/suggestion")
